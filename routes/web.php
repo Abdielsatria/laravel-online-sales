@@ -6,13 +6,17 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 
+use App\Http\Controllers\ProductCatalogController;
+
+
+Route::get('/', [ProductCatalogController::class, 'index'])->name('shop.index');
+Route::get('/produk/{product:slug}', [ProductCatalogController::class, 'show'])->name('shop.show');
+
 Route::middleware('guest')->group(function () { 
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login'); 
     Route::post('/login', [AuthController::class, 'login'])->name('login.store'); 
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register'); 
     Route::post('/register', [AuthController::class, 'register'])->name('register.store'); 
-
-    
 }); 
 
 Route::prefix('admin')->name('admin.')->middleware(['auth','role:admin'])->group(function () {
@@ -23,6 +27,4 @@ Route::prefix('admin')->name('admin.')->middleware(['auth','role:admin'])->group
     Route::resource('products', AdminProductController::class)->except('show');
 });
  
-Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout'); 
-
-
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
