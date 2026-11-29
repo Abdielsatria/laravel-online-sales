@@ -1,25 +1,17 @@
-<?php
-
-namespace App\Http\Controllers;
-
-use App\Models\Order;
-use Illuminate\Http\Request;
-use Illuminate\View\View;
-
-class CustomerOrderController extends Controller
+public function cancel(Request $request, Order $order)
 {
-    public function index(Request $request): View
-    {
-        $orders = $request->user()->orders()->latest('ordered_at')->paginate(10);
+    abort_unless($order->user_id === $request->user()->id, 403);
 
-        return view('orders.index', compact('orders'));
+    if ($order->status === 'cancelled') {
+        return response()->json(['message' => 'Order already cancelled'], 409);
     }
 
-    public function show(Request $request, Order $order): View
-    {
-        abort_unless($order->user_id === $request->user()->id, 403);
-        $order->load('items');
+    $order->update([
+        'status' => 'cancelled',
+    ]);
 
-        return view('orders.show', compact('order'));
-    }
-}
+    return response()->json([
+        'message' => 'Order cancelled',
+        'data' => $order->fresh(),
+    ], 200);
+} 
